@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# sellable-scraper — Python Dependencies
+#
+# Versions are pinned to the minor version (e.g. httpx==0.27.*) so that
+# patch-level bug fixes are still picked up automatically, but breaking
+# changes from major/minor bumps won't silently break the scraper.
+#
+# To upgrade: run `pip install --upgrade <package>` inside the container,
+# test everything, then update the version here.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# HTTP client used to POST GraphQL queries to api.printables.com.
+# We chose httpx over requests because it has built-in timeout support,
+# connection pooling, and is maintained more actively as of 2024.
+httpx==0.27.*
+
+# Retry logic with exponential backoff for network failures.
+# tenacity lets us decorate any function with @retry and handles
+# waiting, logging, and giving up automatically.
+tenacity==8.3.*
+
+# Google Sheets integration. gspread is a high-level wrapper around
+# the Sheets API v4 — it handles auth, pagination, and row appending.
+gspread==6.1.*
+
+# Google auth library required by gspread for Service Account authentication.
+# google-auth reads your credentials.json and creates OAuth2 tokens automatically.
+google-auth==2.30.*
+
+# Scheduler — runs a function on a fixed interval (e.g. every 24 hours).
+# Much simpler than writing a cron expression inside a container.
+schedule==1.2.*
+
+# Loads variables from the .env file into os.environ at startup.
+# This keeps secrets out of the source code.
+python-dotenv==1.0.*
+
+# ─── Test dependencies ────────────────────────────────────────────────────────
+
+# Test runner. Discovers test_*.py files automatically.
+pytest==8.2.*
+
+# Mocking library used in tests to fake HTTP responses and Sheets API calls.
+# Part of the standard library (unittest.mock) but pytest-mock provides
+# a cleaner fixture interface.
+pytest-mock==3.14.*

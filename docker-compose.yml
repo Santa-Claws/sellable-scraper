@@ -1,0 +1,43 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# sellable-scraper — Docker Compose configuration
+#
+# Usage:
+#   docker-compose up -d          # start in background
+#   docker-compose logs -f        # watch live logs
+#   docker-compose down           # stop and remove container
+#   docker-compose up -d --build  # rebuild after code changes
+#
+# What this file does:
+#   - Defines one service ("scraper") built from the local Dockerfile
+#   - Mounts your credentials.json and data/ folder into the container
+#     so they persist across container restarts
+#   - Loads environment variables from your .env file
+#   - Tells Docker to automatically restart the container if it crashes
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  scraper:
+    # Build the image from the Dockerfile in this directory.
+    # Run `docker-compose up -d --build` after changing any source files.
+    build: .
+
+    # Automatically restart the container if it exits unexpectedly.
+    # "unless-stopped" means: restart on crash, but don't restart if
+    # you manually ran `docker-compose down`.
+    restart: unless-stopped
+
+    # Load environment variables from your .env file.
+    # See .env.example for the full list of variables and what they do.
+    env_file:
+      - .env
+
+    volumes:
+      # Mount your Google Service Account credentials into the container.
+      # The container reads this file at GOOGLE_CREDENTIALS_PATH (/app/credentials.json).
+      # :ro = read-only, so the container can't accidentally modify it.
+      - ./credentials.json:/app/credentials.json:ro
+
+      # Mount the data/ directory so the SQLite database persists across
+      # container restarts. Without this, the dedup database would be lost
+      # every time the container rebuilds, and you'd get duplicate Sheet rows.
+      - ./data:/app/data
